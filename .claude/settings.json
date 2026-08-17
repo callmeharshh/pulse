@@ -1,0 +1,46 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm -v)",
+      "Bash(echo \"npm: $\\(npm -v 2>/dev/null || echo MISSING\\)\")",
+      "Bash(echo \"git: $\\(git --version 2>/dev/null || echo MISSING\\)\")",
+      "Bash(npx --no-install tsx --version)",
+      "Bash(echo \"tsx: $\\(npx --no-install tsx --version 2>/dev/null || echo 'not installed \\(will add\\)'\\)\")",
+      "Bash(node -e \"const D=require\\('better-sqlite3'\\); const db=new D\\(':memory:'\\); db.exec\\('create table t\\(x\\)'\\); console.log\\('better-sqlite3 OK'\\);\")",
+      "Bash(node -e \"const D=require\\('better-sqlite3'\\);const db=new D\\('pulse.db'\\);console.log\\('findings:',db.prepare\\('select count\\(*\\) c from findings'\\).get\\(\\).c,'| comeups:',db.prepare\\('select count\\(*\\) c from comeups'\\).get\\(\\).c,'| runs:',db.prepare\\('select count\\(*\\) c from runs'\\).get\\(\\).c\\);console.log\\('statuses:',JSON.stringify\\(db.prepare\\('select status,count\\(*\\) c from findings group by status'\\).all\\(\\)\\)\\);\")",
+      "Bash(cd \"/Users/Bhaiya/Projects/Loops Engineering\" && npm run -s typecheck 2>&1 | head -30 && echo \"TYPECHECK PASSED\" && rm -f pulse.db pulse.db-* && echo \"db reset\" && echo \"=== REAL RUN \\(Gemini\\) ===\" && npm run -s tick 2>&1)",
+      "Bash(node -e ' *)",
+      "Bash(curl -s -o /dev/null -w \"HTTP %{http_code}\\\\n\" -H \"Title: Pulse is wired\" -H \"Tags: rocket\" -d \"If you can see this in the ntfy app, your front door works. The real brief is next.\" \"https://ntfy.sh/pulse-harsh-comeup-k7m2qx9z4t\")",
+      "Bash(curl -s -A \"Mozilla/5.0\" \"https://devpost.com/api/hackathons?status[]=open&page=1\")",
+      "Bash(node -e \"let s='';process.stdin.on\\('data',d=>s+=d\\).on\\('end',\\(\\)=>{try{const j=JSON.parse\\(s\\);const h=\\(j.hackathons||[]\\);console.log\\('count:',h.length\\);const x=h[0]||{};console.log\\('keys:',Object.keys\\(x\\).join\\(', '\\)\\);console.log\\('sample:',JSON.stringify\\({title:x.title,url:x.url,prize:x.prize_amount,dates:x.submission_period_dates,loc:x.displayed_location?.location,themes:\\(x.themes||[]\\).map\\(t=>t.name\\)},null,1\\).slice\\(0,600\\)\\);}catch\\(e\\){console.log\\('ERR parse:',e.message,s.slice\\(0,200\\)\\)}}\\)\")",
+      "Bash(rm -f pulse.db pulse.db-journal pulse.db-wal pulse.db-shm)",
+      "Bash(GEMINI_API_KEY= npm run -s tick)",
+      "Bash(PORT=4537 npm run -s web)",
+      "Bash(curl -s http://localhost:4537/health)",
+      "Bash(curl -sN -X POST http://localhost:4537/chat -H 'content-type: application/json' -d '{\"session\":\"test1\",\"message\":\"yo who are you and what can you do?\"}')",
+      "Bash(curl -sN -X POST http://localhost:4537/chat -H 'content-type: application/json' -d '{\"session\":\"test1\",\"message\":\"find me some hackathons or grants i should apply to\"}')",
+      "Bash(lsof -ti:4537)",
+      "Bash(xargs kill)",
+      "Bash(curl -sN -X POST http://localhost:4537/chat -H 'content-type: application/json' -d '{\"session\":\"test2\",\"message\":\"any web3 grants or bounties for me?\"}')",
+      "Bash(curl -sN -X POST http://localhost:4537/chat -H 'content-type: application/json' -d '{\"session\":\"test3\",\"message\":\"Yrr kuch bhi samjh nhi aa rha hai.. I want to get an internship but cant find the right one.. I want to buy myself a macbook m5 air before clg this year i.e. before september, would it be possible?\"}')",
+      "Bash(PORT=4537 nohup npx tsx src/web/server.ts)",
+      "Bash(curl -sN -X POST http://localhost:4537/chat -H 'content-type: application/json' -d '{\"session\":\"test4\",\"message\":\"I want to get a paid internship before september, help me find one\"}')",
+      "Bash(python3 -c 'import sys,json *)",
+      "Bash(curl -sN --max-time 150 -X POST http://localhost:4537/chat -H 'content-type: application/json' -d '{\"session\":\"agent1\",\"message\":\"I want to buy a MacBook M5 Air before September and I need a paid internship to afford it. Can I realistically pull this off? Be specific.\"}')",
+      "Bash(node -e \"const fs=require\\('fs'\\);const lines=fs.readFileSync\\('/tmp/agent_out.txt','utf8'\\).split\\('\\\\n'\\);let t='';for\\(let i=0;i<lines.length;i++\\){if\\(lines[i]==='event: token'&&lines[i+1]&&lines[i+1].startsWith\\('data:'\\)\\){try{t+=JSON.parse\\(lines[i+1].slice\\(5\\).trim\\(\\)\\)}catch{}}}console.log\\(t\\)\")",
+      "Bash(node -e \"const fs=require\\('fs'\\);const lines=fs.readFileSync\\('/tmp/agent_out.txt','utf8'\\).split\\('\\\\n'\\);for\\(let i=0;i<lines.length;i++\\){if\\(lines[i]==='event: cards'&&lines[i+1]\\){try{const a=JSON.parse\\(lines[i+1].slice\\(5\\).trim\\(\\)\\);a.forEach\\(c=>console.log\\(' -',c.finding.title,'|',c.finding.url\\)\\)}catch{}}}\")",
+      "Bash(curl -sN --max-time 60 -X POST http://localhost:4537/chat -H 'content-type: application/json' -d '{\"session\":\"agent2\",\"message\":\"yo in one line, what do you actually do for me?\"}')",
+      "Bash(node -e \"const fs=require\\('fs'\\);let s='';process.stdin.on\\('data',d=>s+=d\\).on\\('end',\\(\\)=>{const lines=s.split\\('\\\\n'\\);let t='',steps=[];for\\(let i=0;i<lines.length;i++\\){if\\(lines[i]==='event: status'&&lines[i+1]\\)steps.push\\(JSON.parse\\(lines[i+1].slice\\(5\\).trim\\(\\)\\).text\\);if\\(lines[i]==='event: token'&&lines[i+1]\\){try{t+=JSON.parse\\(lines[i+1].slice\\(5\\).trim\\(\\)\\)}catch{}}}console.log\\('steps:',steps.length?steps.join\\(' | '\\):'\\(none — pure chat, correct\\)'\\);console.log\\('reply:',t\\)}\\)\")",
+      "Bash(curl -s --max-time 25 \"https://r.jina.ai/https://github.com/torvalds\")",
+      "Bash(curl -s --max-time 25 \"https://r.jina.ai/https://www.linkedin.com/in/williamhgates\")",
+      "Bash(curl -s -o /dev/null -w \"HTTP %{http_code}\\\\n\" --max-time 15 -A \"Mozilla/5.0\" \"https://www.linkedin.com/in/williamhgates\")",
+      "Bash(curl -s --max-time 90 \"http://localhost:4537/feed\")",
+      "Bash(node -e \"let s='';process.stdin.on\\('data',d=>s+=d\\).on\\('end',\\(\\)=>{const j=JSON.parse\\(s\\);console.log\\('refreshed:',j.refreshed,'| total:',j.total,'| returned:',j.cards.length\\);j.cards.slice\\(0,6\\).forEach\\(c=>console.log\\('  •',c.title,'['+c.source+']'\\)\\);}\\)\")",
+      "Bash(curl -s \"http://localhost:4537/feed?offset=0\")",
+      "Bash(node -e \"let s='';process.stdin.on\\('data',d=>s+=d\\).on\\('end',\\(\\)=>{const j=JSON.parse\\(s\\);console.log\\('saved count:',j.cards.length,'| first:',j.cards[0]?.title\\)}\\)\")"
+    ],
+    "additionalDirectories": [
+      "/Users/Bhaiya/Projects/Loops Engineering"
+    ]
+  }
+}

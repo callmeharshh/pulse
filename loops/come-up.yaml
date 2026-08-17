@@ -1,0 +1,51 @@
+# The Come-Up Loop — Pulse's first heartbeat.
+# Edit this file to retune the loop. No code change needed: this IS the loop's brain.
+
+id: come-up
+name: The Come-Up Loop
+description: >
+  Every day, find the opportunities that move an ambitious 18-year-old builder forward —
+  hackathons, grants, bounties, fellowships, internships — triage them, draft the outreach,
+  grade the draft, and surface only what's worth a human's attention.
+enabled: true
+
+schedule:
+  everyMinutes: 1440 # once a day
+
+discover:
+  query: >
+    Hackathons, grants, bounties, fellowships, and internships for an 18-year-old
+    AI / web3 builder who ships projects and competes to win.
+  sources:
+    - devpost # LIVE hackathons (real public API)
+    - websearch # LIVE grants/fellowships/bounties via Google Search grounding
+    # - sample  # uncomment for offline demo data (no network)
+
+triage:
+  maxPicks: 3 # never dump a firehose on yourself — surface the best 3
+  weights: # how much each factor counts toward the 0..10 score
+    fit: 0.4 # match to who you are and what you're chasing
+    deadline: 0.2 # closer + still doable scores higher
+    effort: 0.2 # lower effort for the reward scores higher
+    reward: 0.2 # prize / prestige / doors it opens
+
+maker:
+  instruction: >
+    Draft a short, specific outreach/application opener for this opportunity, in the user's
+    real voice (see their profile). Tie it to ONE concrete thing they've actually built or
+    are chasing. End with a clear next step (a question or an offer). Hard rules: NEVER use
+    bracketed placeholders like [link], [project], or [name] — if you don't have a real
+    detail, write around it. No filler, no flattery, no claims not backed by the profile.
+    Plain text, ready to send as-is. 110 words max.
+
+checker:
+  # The checker is a DIFFERENT agent on a STRONGER model than the maker. It never wrote
+  # the draft, so it can be honest about it. This rubric is the anti-slop contract.
+  rubric: >
+    Grade 0-10 against these anchors. Automatic FAIL (cap score at 4) if the draft: contains
+    ANY bracketed placeholder such as [link], [project], [your X], or "insert ___"; is generic
+    enough to paste into a different opportunity unchanged; flatters or sucks up; invents an
+    achievement, metric, or link not in the profile; or buries/omits the ask. 6-7 = solid; a
+    sharp builder would send it after a minor tweak. 8-10 = send as-is, specific and in-voice.
+    Be honest, not nice. When it scores below 8, give concrete, surgical fixes.
+  passThreshold: 6

@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Pulse</title>
+<style>
+  :root {
+    --bg:#0a0b0f; --panel:#14161f; --panel2:#1c1f2b; --line:#262a38;
+    --text:#eef0f6; --muted:#8a90a3; --me:#2563eb; --accent:#7c5cff; --accent2:#ff5c8a;
+    --good:#2dd4a7;
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { height:100%; margin:0; }
+  body {
+    background:var(--bg); color:var(--text);
+    font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    display:flex; flex-direction:column; height:100dvh; overflow:hidden;
+  }
+  #app { display:flex; flex-direction:column; height:100dvh; max-width:560px; width:100%; margin:0 auto; position:relative; }
+
+  header {
+    display:flex; align-items:center; justify-content:space-between; padding:13px 16px;
+    border-bottom:1px solid var(--line); background:rgba(10,11,15,.85); backdrop-filter:blur(12px); z-index:5;
+  }
+  .brand { display:flex; align-items:center; gap:9px; }
+  .logo { font-weight:800; font-size:19px; letter-spacing:-.3px;
+    background:linear-gradient(135deg,#fff,#b9a8ff); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+  .dot { width:9px;height:9px;border-radius:50%;background:var(--good);box-shadow:0 0 0 0 rgba(45,212,167,.6);animation:pulse 2s infinite; }
+  @keyframes pulse {0%{box-shadow:0 0 0 0 rgba(45,212,167,.5)}70%{box-shadow:0 0 0 8px rgba(45,212,167,0)}100%{box-shadow:0 0 0 0 rgba(45,212,167,0)}}
+  .iconbtn { background:var(--panel); border:1px solid var(--line); color:var(--text); width:38px;height:38px;border-radius:11px;font-size:16px;cursor:pointer; }
+  .iconbtn:active { transform:scale(.92); }
+  .iconbtn.spin { animation:spin .8s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  main { flex:1; overflow:hidden; position:relative; }
+  .view { display:none; height:100%; }
+  .view.active { display:flex; flex-direction:column; height:100%; animation:fade .25s ease; }
+  @keyframes fade { from{opacity:0} to{opacity:1} }
+  .scroll { flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:14px 14px 18px; }
+
+  /* --- cards --- */
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:18px; overflow:hidden; margin-bottom:16px;
+    animation:rise .45s cubic-bezier(.2,.7,.3,1) both; }
+  @keyframes rise { from{opacity:0; transform:translateY(16px) scale(.98)} to{opacity:1; transform:none} }
+  .banner { height:96px; display:flex; align-items:center; justify-content:space-between; padding:0 16px; position:relative; }
+  .banner .emoji { font-size:42px; filter:drop-shadow(0 4px 10px rgba(0,0,0,.35)); }
+  .pill { background:rgba(0,0,0,.32); color:#fff; font-size:11px; font-weight:600; padding:4px 10px; border-radius:999px; backdrop-filter:blur(4px); }
+  .body { padding:14px 16px 6px; }
+  .ttl { font-weight:700; font-size:16px; line-height:1.3; margin:0 0 6px; }
+  .sum { color:var(--muted); font-size:13.5px; margin:0 0 11px; }
+  .chips { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:6px; }
+  .chip { font-size:11.5px; padding:4px 9px; border-radius:8px; background:var(--panel2); color:#c7ccdb; }
+  .actions { display:flex; gap:8px; padding:10px 14px 14px; border-top:1px solid var(--line); margin-top:8px; }
+  .act { flex:1; display:flex; align-items:center; justify-content:center; gap:6px; background:var(--panel2); border:1px solid var(--line);
+    color:var(--text); border-radius:11px; padding:10px; font-size:13px; font-weight:600; cursor:pointer; transition:.15s; }
+  .act:active { transform:scale(.95); }
+  .act.primary { background:linear-gradient(135deg,var(--accent),#5b8bff); border:0; color:#fff; }
+  .act.saved { color:var(--accent2); border-color:var(--accent2); }
+  .pop { animation:pop .35s ease; }
+  @keyframes pop { 0%{transform:scale(1)} 45%{transform:scale(1.35)} 100%{transform:scale(1)} }
+  .draftbox { margin:0 14px 14px; background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:12px; font-size:13.5px; white-space:pre-wrap; display:none; }
+  .draftbox.show { display:block; animation:rise .3s ease both; }
+  .draftbox .dh { display:flex; justify-content:space-between; align-items:center; margin-bottom:7px; }
+  .draftbox .dh span { font-size:10.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.7px; }
+  .copy { background:var(--accent); color:#fff; border:0; border-radius:8px; padding:5px 11px; font-size:12px; font-weight:600; cursor:pointer; }
+  .cursor::after { content:"▋"; color:var(--accent); animation:blink 1s steps(2) infinite; }
+  @keyframes blink { 50%{opacity:0} }
+
+  /* skeleton */
+  .skel { height:230px; border-radius:18px; margin-bottom:16px; background:
+    linear-gradient(100deg,var(--panel) 30%,var(--panel2) 50%,var(--panel) 70%); background-size:200% 100%; animation:sh 1.2s infinite; }
+  @keyframes sh { to { background-position:-200% 0; } }
+  .empty { text-align:center; color:var(--muted); padding:60px 20px; }
+
+  /* --- chat --- */
+  .row { display:flex; margin-bottom:12px; }
+  .row.me { justify-content:flex-end; }
+  .bubble { max-width:84%; padding:11px 14px; border-radius:16px; white-space:pre-wrap; word-wrap:break-word; font-size:14.5px; }
+  .row.me .bubble { background:var(--me); border-bottom-right-radius:5px; }
+  .row.bot .bubble { background:var(--panel); border:1px solid var(--line); border-bottom-left-radius:5px; }
+  .bubble code { background:rgba(255,255,255,.09); padding:1px 5px; border-radius:5px; font-size:13px; }
+  .bubble b { color:#fff; }
+  .status { color:var(--muted); font-size:12.5px; font-style:italic; padding:3px 6px; margin-bottom:6px; }
+  .composer { display:flex; gap:9px; align-items:flex-end; padding:10px 14px calc(10px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); background:var(--panel); }
+  textarea { flex:1; resize:none; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:13px; padding:11px 13px; font:inherit; max-height:120px; }
+  textarea:focus { outline:none; border-color:var(--accent); }
+  .send { background:var(--accent); border:0; color:#fff; border-radius:13px; width:44px; height:44px; font-size:18px; cursor:pointer; flex-shrink:0; }
+  .send:disabled { opacity:.5; }
+
+  /* --- bottom nav --- */
+  nav.tabs { display:flex; border-top:1px solid var(--line); background:rgba(10,11,15,.9); backdrop-filter:blur(12px);
+    padding-bottom:env(safe-area-inset-bottom); }
+  .tab { flex:1; background:none; border:0; color:var(--muted); padding:10px 0 11px; font-size:11px; font-weight:600; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:3px; }
+  .tab .ic { font-size:20px; filter:grayscale(1) opacity(.7); transition:.15s; }
+  .tab.active { color:var(--text); }
+  .tab.active .ic { filter:none; transform:translateY(-1px); }
+  .badge { position:absolute; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand"><span class="dot"></span><span class="logo">Pulse</span></div>
+    <button class="iconbtn" id="refreshBtn" title="Find fresh">🔄</button>
+  </header>
+
+  <main>
+    <!-- FEED -->
+    <section class="view active" id="view-feed">
+      <div class="scroll" id="feedScroll">
+        <div id="feedWrap"></div>
+        <div id="feedSentinel" style="height:1px"></div>
+      </div>
+    </section>
+
+    <!-- CHAT -->
+    <section class="view" id="view-chat">
+      <div class="scroll" id="chatScroll"><div id="chatWrap"></div></div>
+      <div class="composer">
+        <textarea id="input" rows="1" placeholder="Ask Pulse anything…"></textarea>
+        <button class="send" id="send">↑</button>
+      </div>
+    </section>
+
+    <!-- SAVED -->
+    <section class="view" id="view-saved">
+      <div class="scroll" id="savedScroll"><div id="savedWrap"></div></div>
+    </section>
+  </main>
+
+  <nav class="tabs">
+    <button class="tab active" data-view="feed"><span class="ic">🔥</span>Feed</button>
+    <button class="tab" data-view="chat"><span class="ic">💬</span>Chat</button>
+    <button class="tab" data-view="saved"><span class="ic">🔖</span>Saved</button>
+  </nav>
+</div>
+
+<script>
+const session = localStorage.getItem("pulse_session") || (()=>{const s="s_"+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem("pulse_session",s);return s;})();
+
+// ---------- helpers ----------
+const GRADS=[["#7c5cff","#3b82f6"],["#f5576c","#f093fb"],["#11998e","#38ef7d"],["#fc4a1a","#f7b733"],["#2193b0","#6dd5ed"],["#c471ed","#f64f59"],["#ee0979","#ff6a00"],["#00c6ff","#0072ff"]];
+function grad(id){let h=0;for(const c of (id||"x"))h=(h*31+c.charCodeAt(0))>>>0;const g=GRADS[h%GRADS.length];return `linear-gradient(135deg,${g[0]},${g[1]})`;}
+function cat(c){const t=((c.title||"")+" "+(c.summary||"")+" "+(c.source||"")).toLowerCase();
+  if(/hackathon|devpost/.test(t))return{e:"🏆",l:"Hackathon"};
+  if(/internship|intern/.test(t))return{e:"💼",l:"Internship"};
+  if(/fellowship/.test(t))return{e:"🎓",l:"Fellowship"};
+  if(/grant/.test(t))return{e:"💰",l:"Grant"};
+  if(/bounty|bounties/.test(t))return{e:"🎯",l:"Bounty"};
+  if(/scholarship/.test(t))return{e:"📚",l:"Scholarship"};
+  if(/job|engineer|developer|\brole\b/.test(t))return{e:"🧑‍💻",l:"Role"};
+  return{e:"🚀",l:"Opportunity"};}
+function chipsFor(meta){const out=[];if(!meta)return out;
+  const m=meta;
+  if(m.prize||m.prize_usd)out.push("💸 "+(m.prize||("$"+m.prize_usd)));
+  if(m.dates)out.push("📅 "+m.dates); else if(m.deadline)out.push("⏳ "+m.deadline); else if(m.deadline_days)out.push("⏳ "+m.deadline_days+"d left");
+  if(m.location)out.push("📍 "+m.location);
+  return out;}
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+// ---------- card ----------
+function makeCard(c, idx=0){
+  const ctg=cat(c);
+  const el=document.createElement("div"); el.className="card"; el.style.animationDelay=(idx*55)+"ms";
+  const chips=chipsFor(c.meta).map(x=>`<span class="chip">${esc(x)}</span>`).join("");
+  el.innerHTML=`
+    <div class="banner" style="background:${grad(c.id)}">
+      <span class="emoji">${ctg.e}</span>
+      <span class="pill">${ctg.l} · ${esc(c.source||"")}</span>
+    </div>
+    <div class="body">
+      <p class="ttl">${esc(c.title||"")}</p>
+      <p class="sum">${esc(c.summary||"")}</p>
+      ${chips?`<div class="chips">${chips}</div>`:""}
+    </div>
+    <div class="draftbox"></div>
+    <div class="actions">
+      <button class="act saveBtn ${c.saved?"saved":""}">${c.saved?"🔖 Saved":"🔖 Save"}</button>
+      <button class="act primary draftBtn">✍️ Draft</button>
+      <a class="act" href="${esc(c.url||"#")}" target="_blank" rel="noopener">↗ Open</a>
+    </div>`;
+  const saveBtn=el.querySelector(".saveBtn");
+  saveBtn.onclick=async()=>{
+    const nowSaved=!saveBtn.classList.contains("saved");
+    saveBtn.classList.toggle("saved",nowSaved); saveBtn.textContent=nowSaved?"🔖 Saved":"🔖 Save";
+    saveBtn.classList.remove("pop"); void saveBtn.offsetWidth; saveBtn.classList.add("pop");
+    c.saved=nowSaved;
+    fetch("/save",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id:c.id,saved:nowSaved})});
+  };
+  const draftBtn=el.querySelector(".draftBtn");
+  const box=el.querySelector(".draftbox");
+  draftBtn.onclick=()=>streamDraft(c,box,draftBtn);
+  return el;
+}
+
+async function streamDraft(c, box, btn){
+  if(box.dataset.done==="1"){ box.classList.toggle("show"); return; }
+  if(box.dataset.loading==="1") return;
+  box.dataset.loading="1"; btn.textContent="✍️ Drafting…";
+  box.classList.add("show"); box.innerHTML=`<div class="dh"><span>Pulse is writing your pitch…</span></div><div class="dtxt cursor"></div>`;
+  const txt=box.querySelector(".dtxt");
+  let full="";
+  try{
+    const r=await fetch("/draft",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id:c.id})});
+    await readSSE(r,(ev,data)=>{ if(ev==="token"){ full+=data; txt.textContent=full; } });
+  }catch(e){ full+="\n(couldn't draft — try again)"; txt.textContent=full; }
+  txt.classList.remove("cursor");
+  box.querySelector(".dh").innerHTML=`<span>Ready-to-send draft ✓</span><button class="copy">Copy</button>`;
+  box.querySelector(".copy").onclick=()=>{navigator.clipboard.writeText(full);box.querySelector(".copy").textContent="Copied ✓";};
+  box.dataset.loading="0"; box.dataset.done="1"; btn.textContent="✍️ Draft";
+}
+
+// ---------- SSE reader ----------
+async function readSSE(resp, onEvent){
+  const reader=resp.body.getReader(); const dec=new TextDecoder(); let buf="";
+  while(true){ const {done,value}=await reader.read(); if(done)break; buf+=dec.decode(value,{stream:true});
+    let i; while((i=buf.indexOf("\n\n"))>=0){ const raw=buf.slice(0,i); buf=buf.slice(i+2);
+      let ev="message",data=""; for(const ln of raw.split("\n")){ if(ln.startsWith("event:"))ev=ln.slice(6).trim(); else if(ln.startsWith("data:"))data+=ln.slice(5).trim(); }
+      if(data){ try{ onEvent(ev, JSON.parse(data)); }catch{} } } }
+}
+
+// ---------- feed ----------
+const feedWrap=document.getElementById("feedWrap");
+let feedOffset=0, feedLoading=false, feedDone=false, feedInit=false;
+function skeletons(n){ let h=""; for(let i=0;i<n;i++)h+='<div class="skel"></div>'; return h; }
+
+async function loadFeed(refresh=false){
+  if(feedLoading) return; feedLoading=true;
+  const btn=document.getElementById("refreshBtn"); if(refresh)btn.classList.add("spin");
+  if(refresh||!feedInit){ feedWrap.innerHTML=skeletons(3); feedOffset=0; feedDone=false; }
+  try{
+    const r=await fetch(`/feed?offset=${refresh?0:feedOffset}${refresh?"&refresh=1":""}`);
+    const j=await r.json();
+    if(refresh||!feedInit) feedWrap.innerHTML="";
+    if(!j.cards.length && feedOffset===0) feedWrap.innerHTML='<div class="empty">No opportunities yet — tap 🔄 to hunt.</div>';
+    j.cards.forEach((c,i)=>feedWrap.appendChild(makeCard(c,i)));
+    feedOffset+= j.cards.length;
+    if(j.cards.length<12) feedDone=true;
+    feedInit=true;
+  }catch(e){ if(!feedInit) feedWrap.innerHTML='<div class="empty">Couldn\'t load — is the server running?</div>'; }
+  finally{ feedLoading=false; btn.classList.remove("spin"); }
+}
+new IntersectionObserver((es)=>{ if(es[0].isIntersecting && feedInit && !feedDone && !feedLoading) loadFeed(false); },{rootMargin:"400px"}).observe(document.getElementById("feedSentinel"));
+document.getElementById("refreshBtn").onclick=()=>loadFeed(true);
+
+// ---------- saved ----------
+async function loadSaved(){
+  const w=document.getElementById("savedWrap"); w.innerHTML=skeletons(2);
+  try{ const j=await (await fetch("/saved")).json();
+    w.innerHTML=""; if(!j.cards.length){ w.innerHTML='<div class="empty">Nothing saved yet.<br>Tap 🔖 on a card to keep it here.</div>'; return; }
+    j.cards.forEach((c,i)=>w.appendChild(makeCard(c,i)));
+  }catch{ w.innerHTML='<div class="empty">Couldn\'t load saved.</div>'; }
+}
+
+// ---------- chat ----------
+const chatWrap=document.getElementById("chatWrap"), chatScroll=document.getElementById("chatScroll");
+const input=document.getElementById("input"), sendBtn=document.getElementById("send");
+let busy=false;
+const cscroll=()=>chatScroll.scrollTop=chatScroll.scrollHeight;
+function mdToHtml(s){let h=esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>");
+  h=h.split("\n").map(l=>{const m=l.match(/^\s*[\*\-]\s+(.*)$/);return m?"• "+m[1]:l;}).join("\n");return h.replace(/\n/g,"<br>");}
+function cBubble(role,t){const r=document.createElement("div");r.className="row "+(role==="me"?"me":"bot");const b=document.createElement("div");b.className="bubble";b.textContent=t||"";r.appendChild(b);chatWrap.appendChild(r);cscroll();return b;}
+function cStatus(t){const s=document.createElement("div");s.className="status";s.textContent=t;chatWrap.appendChild(s);cscroll();return s;}
+function cCards(cards){cards.forEach((c,i)=>{const card=makeCard({id:c.finding.id,title:c.finding.title,url:c.finding.url,source:c.finding.source,summary:c.finding.summary,meta:c.finding.meta,saved:false},i);chatWrap.appendChild(card);});cscroll();}
+
+async function chatSend(message){
+  if(busy||!message.trim())return; busy=true; sendBtn.disabled=true;
+  cBubble("me",message); input.value=""; input.style.height="auto";
+  let bot=null, raw=""; const ensure=()=>{ if(!bot){bot=cBubble("bot","");bot.classList.add("cursor");} return bot; };
+  try{
+    const r=await fetch("/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({session,message})});
+    await readSSE(r,(ev,data)=>{
+      if(ev==="status")cStatus(data.text);
+      else if(ev==="token"){raw+=data;ensure().innerHTML=mdToHtml(raw);cscroll();}
+      else if(ev==="cards")cCards(data);
+      else if(ev==="done"&&bot)bot.classList.remove("cursor");
+    });
+  }catch(e){ raw+="\n\n(connection error)"; ensure().innerHTML=mdToHtml(raw); }
+  finally{ if(bot)bot.classList.remove("cursor"); busy=false; sendBtn.disabled=false; input.focus(); }
+}
+sendBtn.onclick=()=>chatSend(input.value);
+input.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();chatSend(input.value);} });
+input.addEventListener("input",()=>{input.style.height="auto";input.style.height=Math.min(input.scrollHeight,120)+"px";});
+
+// ---------- nav ----------
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));
+  t.classList.add("active");
+  const v=t.dataset.view; document.getElementById("view-"+v).classList.add("active");
+  document.getElementById("refreshBtn").style.visibility = v==="feed"?"visible":"hidden";
+  if(v==="saved") loadSaved();
+  if(v==="chat" && !chatWrap.children.length) cBubble("bot","Hey Harsh 👋 I'm Pulse. Ask me anything — find opportunities, plan a goal, read a link, whatever. I do real work, not vibes.");
+});
+
+// ---------- init ----------
+loadFeed(false);
+</script>
+</body>
+</html>

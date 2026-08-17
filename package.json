@@ -1,0 +1,29 @@
+{
+  "name": "pulse",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Pulse — a from-scratch, loop-native personal agent. Build the loop. Stay the engineer.",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "web": "tsx src/web/server.ts",
+    "tick": "tsx src/index.ts --once",
+    "local": "NTFY_TOPIC= tsx src/index.ts --once",
+    "local:mock": "NTFY_TOPIC= GEMINI_API_KEY= tsx src/index.ts --once",
+    "demo": "rm -f pulse.db pulse.db-shm pulse.db-wal pulse.db-journal && NTFY_TOPIC= tsx src/index.ts --once",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.39.0",
+    "better-sqlite3": "^11.8.1",
+    "dotenv": "^16.4.7",
+    "yaml": "^2.7.0"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.12",
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
